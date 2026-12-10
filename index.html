@@ -622,6 +622,20 @@ header{padding-bottom:12px!important}
 .bdg.lock{filter:grayscale(1);opacity:.45;background:#EEF3F6;border-color:var(--line)}
 .mem{display:flex;align-items:center;gap:10px;margin-bottom:10px}.mem .av{width:36px;height:36px;border-radius:50%;background:var(--cinnamon);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.mem .bar{flex:1;margin:4px 0}
 </style>
+
+<style>
+.cal-head{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:17px;margin:10px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-wd div{text-align:center;font-size:11px;font-weight:700;color:var(--slate);padding:4px 0}
+.cal-cell{aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 0;font:700 13px Cairo,sans-serif;color:var(--ink);cursor:pointer}
+.cal-cell.off{visibility:hidden}.cal-cell.fri{background:#EEF4F8;color:var(--danger)}
+.cal-cell.hol{background:#FBEFF2;border-color:var(--danger)}.cal-cell.sel{outline:2px solid var(--cinnamon);background:#fff}
+.cal-dots{display:flex;gap:2px;margin-top:3px}.cal-dots i{width:6px;height:6px;border-radius:50%;display:block}
+.d-ev{background:var(--cinnamon)}.d-ls{background:var(--pine)}.d-debt{background:var(--danger)}
+.kd-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:var(--paper)}
+.kd-item b{font-size:14px}.kd-item small{display:block;color:var(--slate);font-size:12px;margin-top:2px}
+.kd-day{font-weight:800;margin:14px 0 8px;color:var(--espresso)}
+</style>
 </head>
 <body>
 
@@ -1293,6 +1307,49 @@ header{padding-bottom:12px!important}
     </div>
   </section>
 
+
+  <section class="view" id="view-calendar">
+    <h2 class="section-title">📅 كليندر 2027</h2>
+    <p class="section-sub">اضغط على أي يوم تشوف مواعيده وتضيف عليه (الأسبوع بيبدأ سبت)</p>
+    <div class="card">
+      <div class="chip-row" id="calMonths"></div>
+      <div class="cal-head" id="calTitle"></div>
+      <div class="cal-grid cal-wd" id="calWd"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="section-sub" style="margin-top:10px"><span class="cal-dots" style="display:inline-flex"><i class="d-ev"></i></span> حدث &nbsp; <span class="cal-dots" style="display:inline-flex"><i class="d-ls"></i></span> درس/مدرسة &nbsp; <span class="cal-dots" style="display:inline-flex"><i class="d-debt"></i></span> استحقاق دين &nbsp; الإجازات الإسلامية تقريبية (±يوم)</p>
+    </div>
+    <div class="card" id="calDay"></div>
+  </section>
+
+  <section class="view" id="view-schedule">
+    <h2 class="section-title">📚 مواعيد الدروس والمدرسة</h2>
+    <p class="section-sub">جدول أسبوعي لكل ولد، بيظهر تلقائي في الكليندر</p>
+    <div class="card">
+      <h2 class="section-title" style="font-size:16px">👦 الأولاد</h2>
+      <div class="form-row">
+        <div class="field"><label>اسم الولد</label><input type="text" id="kdKidName" placeholder="مثال: زين"></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="addKid()">➕ إضافة ولد</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="section-title" style="font-size:16px">➕ إضافة موعد</h2>
+      <div class="form-row">
+        <div class="field"><label>الولد</label><select id="kdKid"></select></div>
+        <div class="field"><label>النوع</label><select id="kdKind"><option value="school">🏫 مدرسة</option><option value="lesson">📚 درس</option></select></div>
+        <div class="field"><label>المادة / الاسم</label><input type="text" id="kdTitle" placeholder="مثال: رياضيات"></div>
+        <div class="field"><label>اليوم</label><select id="kdDay"></select></div>
+        <div class="field"><label>من</label><input type="time" id="kdFrom"></div>
+        <div class="field"><label>إلى</label><input type="time" id="kdTo"></div>
+        <div class="field"><label>المكان / المدرس</label><input type="text" id="kdPlace" placeholder="اختياري"></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="addSched()">💾 حفظ الموعد</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chip-row" id="kdFilter"></div>
+      <div id="kdList"></div>
+    </div>
+  </section>
+
 </main>
 
 <nav id="tabNav" style="display:none">
@@ -1309,6 +1366,7 @@ header{padding-bottom:12px!important}
   <button data-view="compare"><span class="nav-ic">📆</span>مقارنة سنوية</button>
   <button data-view="budget"><span class="nav-ic">🎯</span>التقدير</button>
   <button data-view="quarterly"><span class="nav-ic">📅</span>ربع سنوي</button>
+  <button data-view="calendar"></button><button data-view="schedule"></button>
   <button data-view="backup"><span class="nav-ic">💾</span>نسخ احتياطي</button>
 </nav>
 
@@ -1354,13 +1412,13 @@ import {
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCwvz0dNJtw7yR6rNQSjy24yAM2cIUARrg",
-  authDomain: "budget-82325.firebaseapp.com",
-  projectId: "budget-82325",
-  storageBucket: "budget-82325.firebasestorage.app",
-  messagingSenderId: "620481899205",
-  appId: "1:620481899205:web:d256721cedec03c7df1eac",
-  measurementId: "G-FDP87YMHV1"
+  apiKey: "AIzaSyBtwNIxz1icQSQ2TyS-BTBjgev1nFSgyEY",
+  authDomain: "home-fe395.firebaseapp.com",
+  projectId: "home-fe395",
+  storageBucket: "home-fe395.firebasestorage.app",
+  messagingSenderId: "759930041183",
+  appId: "1:759930041183:web:597f925d073ea91103bcea",
+  measurementId: "G-ZV3FLRKHG6"
 };
 
 const firebaseApp = initializeApp(firebaseConfig);
@@ -1392,6 +1450,7 @@ function defaultData(){
     expenseTx: [],     // {id,date,amount,mainId,subId,memberId,note,account}
     medicineInventory: [], // {id,name,qty,unit,minQty,expiry,note,coverage}
     foodInventory: [],     // {id,name,qty,unit,minQty,expiry,note}
+    kids: [], schedule: [], events: [],
     debts: []          // {id,person,type:'lena'|'alaya',amount,paidAmount,date,dueDate,note,payments:[{id,date,amount,note}]}
   };
 }
@@ -3290,7 +3349,7 @@ function printReport(){
 
 /* ============ BACKUP / RESTORE ============ */
 function exportBackup(){
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const blob = new Blob([JSON.stringify(Object.assign({}, data, {personalExpenses: personalData}), null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   const dateStr = localISO();
@@ -3308,8 +3367,10 @@ function importBackup(event){
     try{
       const imported = JSON.parse(e.target.result);
       if(!confirm('سيتم استبدال جميع البيانات الحالية بالنسخة المستوردة. هل تريد المتابعة؟')) return;
+      const importedPersonal = imported.personalExpenses; delete imported.personalExpenses;
       data = migrateData(Object.assign(defaultData(), imported));
       saveData();
+      if(importedPersonal && Array.isArray(importedPersonal.items)){ personalData = Object.assign(defaultPersonalData(), importedPersonal); savePersonalData(); renderPersonalAll(); }
       renderAll();
       showToast('تم استيراد النسخة الاحتياطية بنجاح');
     }catch(err){
@@ -3571,6 +3632,7 @@ function renderAll(){
   renderDashboard();
   renderReport();
   renderInsightsCenter();
+  kdRender();
   if(document.getElementById('view-compare').classList.contains('active')) renderCompare();
   if(document.getElementById('view-debtreport').classList.contains('active')) renderDebtReport();
   if(document.getElementById('view-budget').classList.contains('active')) renderBudget();
@@ -3669,6 +3731,7 @@ const GROUPS=[
  {id:'tx',ic:'🧾',t:'الحركات',v:[['expense','🧾 المصروفات'],['income','💰 الإيرادات'],['masrofy','👛 مصروفي']]},
  {id:'manage',ic:'🗂️',t:'الإدارة',v:[['debts','🤝 المديونية'],['debtreport','📑 تقرير الديون'],['inventory','📦 المخزون'],['budget','🎯 التقدير الشهري']]},
  {id:'reports',ic:'📈',t:'التقارير',v:[['reports','📈 التقارير'],['quarterly','📅 ربع سنوي'],['compare','📆 مقارنة سنوية']]},
+ {id:'plan',ic:'📅',t:'الجدول',v:[['calendar','📅 كليندر 2027'],['schedule','📚 الدروس والمدرسة']]},
  {id:'more',ic:'⚙️',t:'المزيد',v:[['setup','⚙️ التعريفات'],['backup','💾 نسخ احتياطي']]}
 ];
 function go(view){ document.querySelector('#tabNav button[data-view='+view+']').click(); }
@@ -3757,6 +3820,96 @@ Object.assign(window, {
   exportBackup, importBackup, resetAll,
   setDashPeriod, toggleCatOpen, go, localISO, toggleForm, migratePersonal, openRollModal, populateRollSub, closeRollModal, saveRoll, unrollDebt
 });
+
+/* ============ KIDS SCHEDULE + CALENDAR 2027 ============ */
+const CAL_YEAR=2027;
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const WD_ORDER=[6,0,1,2,3,4,5];
+const CAL_HOL={'01-07':'عيد الميلاد المجيد','01-25':'عيد الثورة وعيد الشرطة','02-08':'بداية رمضان (تقريبي)','03-10':'عيد الفطر (تقريبي)','04-25':'عيد تحرير سيناء','05-01':'عيد العمال','05-02':'عيد القيامة (تقريبي)','05-03':'شم النسيم (تقريبي)','05-17':'عيد الأضحى (تقريبي)','06-06':'رأس السنة الهجرية (تقريبي)','06-30':'ثورة 30 يونيو','07-23':'ثورة 23 يوليو','08-14':'المولد النبوي (تقريبي)','10-06':'عيد القوات المسلحة'};
+let calMonth=0, calSel=CAL_YEAR+'-01-01', kdKidFilter='all';
+const kdKids=()=>data.kids||(data.kids=[]), kdSched=()=>data.schedule||(data.schedule=[]), kdEvents=()=>data.events||(data.events=[]);
+const kdName=id=>(kdKids().find(k=>k.id===id)||{name:'—'}).name;
+const kdT=t=>t?t:'';
+function kdRender(){ renderSchedule(); renderCalendar(); }
+
+function addKid(){
+  const el=document.getElementById('kdKidName'), n=el.value.trim();
+  if(!n) return showToast('اكتب اسم الولد');
+  kdKids().push({id:uid(),name:n}); el.value=''; saveData(); kdRender(); showToast('تمت إضافة '+n);
+}
+function removeKid(id){
+  if(!confirm('حذف الولد وكل مواعيده؟')) return;
+  data.kids=kdKids().filter(k=>k.id!==id); data.schedule=kdSched().filter(s=>s.kidId!==id);
+  if(kdKidFilter===id) kdKidFilter='all'; saveData(); kdRender();
+}
+function setKidFilter(id){ kdKidFilter=id; renderSchedule(); }
+function addSched(){
+  const g=i=>document.getElementById(i).value;
+  if(!kdKids().length) return showToast('ضيف ولد الأول');
+  const title=g('kdTitle').trim(); if(!title) return showToast('اكتب المادة أو الاسم');
+  if(g('kdFrom')&&g('kdTo')&&g('kdTo')<=g('kdFrom')) return showToast('وقت النهاية لازم يبقى بعد البداية');
+  kdSched().push({id:uid(),kidId:g('kdKid'),kind:g('kdKind'),title,wd:Number(g('kdDay')),from:g('kdFrom'),to:g('kdTo'),place:g('kdPlace').trim()});
+  ['kdTitle','kdFrom','kdTo','kdPlace'].forEach(i=>document.getElementById(i).value='');
+  saveData(); kdRender(); showToast('تم حفظ الموعد');
+}
+function removeSched(id){ if(!confirm('حذف الموعد؟')) return; data.schedule=kdSched().filter(s=>s.id!==id); saveData(); kdRender(); }
+const kdCard=s=>`<div class="kd-item"><div><b>${s.kind==='school'?'🏫':'📚'} ${escapeHtml(s.title)} — ${escapeHtml(kdName(s.kidId))}</b><small>${kdT(s.from)}${s.to?' → '+s.to:''}${s.place?' · '+escapeHtml(s.place):''}</small></div><button class="btn btn-danger" onclick="removeSched('${s.id}')">🗑️</button></div>`;
+const kdSort=(a,b)=>(a.from||'').localeCompare(b.from||'');
+
+function renderSchedule(){
+  const kids=kdKids(), sel=document.getElementById('kdKid'); if(!sel) return;
+  const keep=sel.value;
+  sel.innerHTML=kids.map(k=>`<option value="${k.id}">${escapeHtml(k.name)}</option>`).join('')||'<option value="">— ضيف ولد الأول —</option>';
+  if(kids.some(k=>k.id===keep)) sel.value=keep;
+  const dsel=document.getElementById('kdDay');
+  if(!dsel.options.length) dsel.innerHTML=WD_ORDER.map(d=>`<option value="${d}">${WD[d]}</option>`).join('');
+  document.getElementById('kdFilter').innerHTML=`<button type="button" class="chip ${kdKidFilter==='all'?'active':''}" onclick="setKidFilter('all')">الكل</button>`+
+    kids.map(k=>`<button type="button" class="chip ${kdKidFilter===k.id?'active':''}" onclick="setKidFilter('${k.id}')">${escapeHtml(k.name)}</button>${kdKidFilter===k.id?`<button type="button" class="chip" onclick="removeKid('${k.id}')">🗑️ حذف ${escapeHtml(k.name)}</button>`:''}`).join('');
+  const items=kdSched().filter(s=>kdKidFilter==='all'||s.kidId===kdKidFilter);
+  const html=WD_ORDER.map(d=>{const L=items.filter(s=>s.wd===d).sort(kdSort); return L.length?`<div class="kd-day">${WD[d]}</div>`+L.map(kdCard).join(''):'';}).join('');
+  document.getElementById('kdList').innerHTML=html||'<div class="empty-state">لا توجد مواعيد مسجلة</div>';
+}
+
+const pad2=n=>String(n).padStart(2,'0');
+function calDayInfo(iso){
+  const d=new Date(iso+'T00:00:00'), wd=d.getDay();
+  return {
+    hol:CAL_HOL[iso.slice(5)],
+    ev:kdEvents().filter(e=>e.date===iso),
+    ls:kdSched().filter(s=>s.wd===wd&&!(s.kind==='school'&&wd===5)).sort(kdSort),
+    debts:(data.debts||[]).filter(x=>x.dueDate===iso&&Number(x.amount)-Number(x.paidAmount||0)>0)
+  };
+}
+function setCalMonth(m){ calMonth=m; calSel=CAL_YEAR+'-'+pad2(m+1)+'-01'; renderCalendar(); }
+function selectCalDay(iso){ calSel=iso; renderCalendar(); }
+function renderCalendar(){
+  const grid=document.getElementById('calGrid'); if(!grid) return;
+  document.getElementById('calMonths').innerHTML=MONTHS_AR.map((m,i)=>`<button type="button" class="chip ${i===calMonth?'active':''}" onclick="setCalMonth(${i})">${m}</button>`).join('');
+  document.getElementById('calTitle').textContent=MONTHS_AR[calMonth]+' '+CAL_YEAR;
+  document.getElementById('calWd').innerHTML=WD_ORDER.map(d=>`<div>${WD[d].replace('ال','')}</div>`).join('');
+  const first=new Date(CAL_YEAR,calMonth,1), dim=new Date(CAL_YEAR,calMonth+1,0).getDate(), lead=(first.getDay()+1)%7;
+  let h=''; for(let i=0;i<lead;i++) h+='<div class="cal-cell off"></div>';
+  for(let d=1;d<=dim;d++){
+    const iso=CAL_YEAR+'-'+pad2(calMonth+1)+'-'+pad2(d), wd=new Date(CAL_YEAR,calMonth,d).getDay(), i=calDayInfo(iso);
+    h+=`<button type="button" class="cal-cell ${wd===5?'fri':''} ${i.hol?'hol':''} ${iso===calSel?'sel':''}" onclick="selectCalDay('${iso}')">${d.toLocaleString('ar-EG')}<span class="cal-dots">${i.ev.length?'<i class="d-ev"></i>':''}${i.ls.length?'<i class="d-ls"></i>':''}${i.debts.length?'<i class="d-debt"></i>':''}</span></button>`;
+  }
+  grid.innerHTML=h;
+  const i=calDayInfo(calSel), d=new Date(calSel+'T00:00:00');
+  document.getElementById('calDay').innerHTML=`<h2 class="section-title" style="font-size:16px">${WD[d.getDay()]} ${d.getDate().toLocaleString('ar-EG')} ${MONTHS_AR[d.getMonth()]}</h2>`+
+    (i.hol?`<div class="kd-item">🎉 ${i.hol}</div>`:'')+
+    i.ev.map(e=>`<div class="kd-item"><div><b>📌 ${escapeHtml(e.title)}</b></div><button class="btn btn-danger" onclick="removeCalEvent('${e.id}')">🗑️</button></div>`).join('')+
+    i.debts.map(x=>`<div class="kd-item"><div><b>🤝 استحقاق: ${escapeHtml(x.person)}</b><small>${x.type==='lena'?'لي':'عليّ'} · ${fmt(Number(x.amount)-Number(x.paidAmount||0))}</small></div></div>`).join('')+
+    i.ls.map(kdCard).join('')+
+    `<div class="form-row" style="margin-top:12px"><div class="field field-full"><label>إضافة حدث في اليوم ده</label><input type="text" id="calEvTitle" placeholder="مثال: امتحان رياضيات / زيارة"></div><div class="btn-group"><button class="btn btn-primary" onclick="addCalEvent()">➕ إضافة</button></div></div>`;
+}
+function addCalEvent(){
+  const el=document.getElementById('calEvTitle'), t=el.value.trim(); if(!t) return showToast('اكتب اسم الحدث');
+  kdEvents().push({id:uid(),date:calSel,title:t}); saveData(); renderCalendar(); showToast('تمت الإضافة');
+}
+function removeCalEvent(id){ data.events=kdEvents().filter(e=>e.id!==id); saveData(); renderCalendar(); }
+Object.assign(window,{addKid,removeKid,setKidFilter,addSched,removeSched,setCalMonth,selectCalDay,addCalEvent,removeCalEvent});
+document.getElementById('tabNav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]'); if(b&&(b.dataset.view==='calendar'||b.dataset.view==='schedule')) kdRender();});
+
 /* ===== collapsible add-forms on mobile ===== */
 const FORMS={inc:['إضافة إيراد','incAmount'],exp:['إضافة مصروف','expAmount']};
 function toggleForm(k,force){
