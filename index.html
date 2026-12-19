@@ -649,6 +649,13 @@ header{padding-bottom:12px!important}
 .pm-g{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}.pm-s{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px}
 .pm-s label,.pm-g>label{display:flex;gap:6px;align-items:center}
 </style>
+<style>
+body.nonadmin .debt-only{display:none!important}
+input[type=checkbox]{width:18px!important;height:18px!important;min-width:0!important;padding:0!important;margin:0;flex:none;accent-color:var(--pine)}
+.sh-t{width:100%;border-collapse:collapse;font-size:13px}.sh-t th{font-size:11px;color:var(--slate);text-align:right;padding:4px}
+.sh-t td{padding:6px 4px;border-top:1px solid var(--line)}.sh-t tr.done td{opacity:.5;text-decoration:line-through}
+.sh-f{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px}.sh-f input{padding:8px!important;font-size:13px}
+</style>
 </head>
 <body>
 
@@ -727,15 +734,15 @@ header{padding-bottom:12px!important}
       <details class="more-details" open>
         <summary>تفاصيل إضافية ▾</summary>
         <div class="more-grid">
-          <div>💳 الديون عليّ<b id="kpiDebts">0</b></div>
-          <div>🤝 مستحق لي<b id="kpiLena">0</b></div>
-          <div>🧮 صافي الرصيد الافتتاحي<b id="kpiOpeningNet">0</b></div>
+          <div class="debt-only">💳 الديون عليّ<b id="kpiDebts">0</b></div>
+          <div class="debt-only">🤝 مستحق لي<b id="kpiLena">0</b></div>
+          <div class="debt-only">🧮 صافي الرصيد الافتتاحي<b id="kpiOpeningNet">0</b></div>
         </div>
       </details>
     </div>
 
     <div class="card scorecard" id="dashScore" onclick="go('rewards')"></div>
-    <div class="card" onclick="go('debts')" style="cursor:pointer"><h2 class="section-title" style="font-size:16px">🤝 المديونية</h2><div class="grid" style="grid-template-columns:1fr 1fr"><div class="kpi income"><div class="lbl">مستحق لي</div><div class="val" id="dashDebtLena">0</div></div><div class="kpi expense"><div class="lbl">مستحق عليّ</div><div class="val" id="dashDebtAlaya">0</div></div></div><div class="section-sub" id="dashDebtNote" style="margin:8px 0 0"></div><div class="section-sub" id="dashDebtNet" style="margin:4px 0 0;font-weight:700"></div></div>
+    <div class="card debt-only" onclick="go('debts')" style="cursor:pointer"><h2 class="section-title" style="font-size:16px">🤝 المديونية</h2><div class="grid" style="grid-template-columns:1fr 1fr"><div class="kpi income"><div class="lbl">مستحق لي</div><div class="val" id="dashDebtLena">0</div></div><div class="kpi expense"><div class="lbl">مستحق عليّ</div><div class="val" id="dashDebtAlaya">0</div></div></div><div class="section-sub" id="dashDebtNote" style="margin:8px 0 0"></div><div class="section-sub" id="dashDebtNet" style="margin:4px 0 0;font-weight:700"></div></div>
 
     <div class="card"><h2 class="section-title" style="font-size:16px">💡 أهم النصايح دلوقتي</h2><div id="dashAdv"></div><button class="btn btn-outline btn-block" onclick="go('insights')">كل النصايح والتحليل ←</button></div>
 
@@ -800,11 +807,11 @@ header{padding-bottom:12px!important}
           <label>🎯 ادخار (جنيه)</label>
           <input type="number" id="openingSavingsInput" placeholder="0" oninput="updateOpeningNetPreview()">
         </div>
-        <div class="field">
+        <div class="field debt-only">
           <label>💳 ديون (جنيه) — إجمالي الديون اللي عليك</label>
           <input type="number" id="openingDebtsInput" placeholder="0" oninput="updateOpeningNetPreview()">
         </div>
-        <div class="net-preview"><span>⚖️ صافي الرصيد الافتتاحي<br><small style="color:#5C7286">نقدي + بنك + ادخار − ديون</small></span><b id="openingNetPreview">0</b></div>
+        <div class="net-preview debt-only"><span>⚖️ صافي الرصيد الافتتاحي<br><small style="color:#5C7286">نقدي + بنك + ادخار − ديون</small></span><b id="openingNetPreview">0</b></div>
         <button class="btn btn-primary btn-block" onclick="saveOpeningBalance()">حفظ الرصيد</button>
       </div>
 
@@ -1385,7 +1392,7 @@ header{padding-bottom:12px!important}
   <section class="view" id="view-recurring"><h2 class="section-title">🔁 المصاريف المتكررة</h2><p class="section-sub">بتتسجل لوحدها كل شهر في يومها وبتدخل في الخطة</p>
     <div class="card"><div class="form-row"><div class="field"><label>الاسم</label><input type="text" id="rTitle" placeholder="مثال: إيجار"></div><div class="field"><label>المبلغ</label><input type="number" id="rAmount" inputmode="decimal"></div><div class="field"><label>يوم الشهر (1–28)</label><input type="number" id="rDay" min="1" max="28" value="1"></div><div class="field"><label>البند الرئيسي</label><select id="rMain" onchange="renderRecurring()"></select></div><div class="field"><label>الفرعي</label><select id="rSub"></select></div><div class="field"><label>الفرد</label><select id="rMember"></select></div><div class="btn-group"><button class="btn btn-primary" onclick="addRecurring()">➕ إضافة</button></div></div></div><div id="recList"></div></section>
   <section class="view" id="view-shopping"><h2 class="section-title">🛒 قايمة المشتريات</h2>
-    <div class="card"><div class="form-row"><div class="field field-full"><label>صنف جديد</label><input type="text" id="shText" onkeydown="if(event.key==='Enter')addShop()"></div><div class="btn-group"><button class="btn btn-primary" onclick="addShop()">➕</button><button class="btn btn-outline" onclick="clearShop()">🧹 مسح اللي اتشرى</button></div></div></div><div class="card" id="shList"></div></section>
+    <div class="card"><div class="sh-f"><input type="text" id="shText" placeholder="الصنف"><input type="number" id="shCount" inputmode="numeric" placeholder="العدد"><input type="text" id="shQty" placeholder="الكمية"><input type="number" id="shVal" inputmode="decimal" placeholder="القيمة"></div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn btn-primary btn-sm" onclick="addShop()">➕ إضافة</button><button class="btn btn-outline btn-sm" onclick="clearShop()">🧹 مسح اللي اتشرى</button></div></div><div class="card" id="shList"></div></section>
 </main>
 
 <nav id="tabNav" style="display:none">
@@ -2899,7 +2906,7 @@ function computeAlerts(){
   if(expiringSoon.length) alerts.push({icon:'🟠', text:`${expiringSoon.length} صنف هينتهي خلال أسبوع`});
   if(lowStock.length) alerts.push({icon:'🟡', text:`${lowStock.length} صنف كميته منخفضة في المخزون`});
 
-  const overdueDebts = (data.debts||[]).filter(d=>{
+  const overdueDebts = (isAdmin()?(data.debts||[]):[]).filter(d=>{
     const remaining = Number(d.amount) - Number(d.paidAmount||0);
     return remaining>0 && d.dueDate && d.dueDate < today;
   });
@@ -3393,7 +3400,7 @@ function printReport(){
 }
 
 /* ============ BACKUP / RESTORE ============ */
-function exportBackup(){
+function exportBackup(){ if(!isAdmin()){ showToast('للمدير فقط'); return; }
   const blob = new Blob([JSON.stringify(Object.assign({}, data, {personalExpenses: personalData}), null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -3748,10 +3755,10 @@ function buildAdvice(){
     else if(r>=20) add('good','✅',`نسبة الادخار ${r}%`,'معدّل ممتاز، فكّر تحوّل الفايض لحساب الادخار.');
   }
   // debts
-  const owe=(data.debts||[]).filter(d=>d.type==='alaya').map(d=>({d,r:Number(d.amount)-Number(d.paidAmount||0)})).filter(x=>x.r>0);
+  const owe=(isAdmin()?(data.debts||[]):[]).filter(d=>d.type==='alaya').map(d=>({d,r:Number(d.amount)-Number(d.paidAmount||0)})).filter(x=>x.r>0);
   const oweTot=owe.reduce((p,x)=>p+x.r,0);
   if(avgInc>0 && oweTot>avgInc*3) add('warn','💳','الديون عالية بالنسبة للدخل',`عليك ${fmt(oweTot)} = ${(oweTot/avgInc).toFixed(1)} شهر من دخلك. ابدأ بالأقرب استحقاقًا ثم الأكبر.`);
-  (data.debts||[]).forEach(d=>{const r=Number(d.amount)-Number(d.paidAmount||0); if(r>0&&d.dueDate&&d.dueDate>=today){const days=Math.round((new Date(d.dueDate)-new Date(today))/864e5); if(days<=7) add('warn','⏰',`${d.type==='alaya'?'سداد':'تحصيل'} قريب: ${escapeHtml(d.person)}`,`المتبقي ${fmt(r)} وميعاده ${days===0?'النهارده':'بعد '+days+' يوم'}.`);}});
+  (isAdmin()?(data.debts||[]):[]).forEach(d=>{const r=Number(d.amount)-Number(d.paidAmount||0); if(r>0&&d.dueDate&&d.dueDate>=today){const days=Math.round((new Date(d.dueDate)-new Date(today))/864e5); if(days<=7) add('warn','⏰',`${d.type==='alaya'?'سداد':'تحصيل'} قريب: ${escapeHtml(d.person)}`,`المتبقي ${fmt(r)} وميعاده ${days===0?'النهارده':'بعد '+days+' يوم'}.`);}});
   // inventory
   const med=[...data.medicineInventory,...data.foodInventory].filter(i=>i.expiry&&i.expiry>=today&&(new Date(i.expiry)-new Date(today))/864e5<=30);
   if(med.length) add('info','💊',`${med.length} صنف صلاحيته تخلص خلال 30 يوم`,med.slice(0,4).map(i=>escapeHtml(i.name)).join('، ')+'. استهلكها أو بدّلها.');
@@ -3878,7 +3885,8 @@ Object.assign(window, {
 const AUTH_KEY='hh_session_uid';
 let authFails=0, authLockUntil=0, authPick=null;
 function isAdmin(){ return !!curUser && curUser.role==='admin'; }
-function canView(v){ if(v!=='users'&&data.features&&data.features[v]===false) return false; return !!curUser && (v==='users' ? isAdmin() : (isAdmin() || (curUser.perms||[]).includes(v))); }
+const ADMIN_ONLY=['users','debts','debtreport','backup'];
+function canView(v){ if(ADMIN_ONLY.includes(v)) return isAdmin(); if(data.features&&data.features[v]===false) return false; return !!curUser && (isAdmin() || (curUser.perms||[]).includes(v)); }
 function visGroups(){ return GROUPS.map(g=>Object.assign({},g,{v:g.v.filter(x=>!curUser||canView(x[0]))})).filter(g=>g.v.length); }
 const authStored=()=>{ try{return localStorage.getItem(AUTH_KEY);}catch(e){return null;} };
 const authStore=id=>{ try{ id?localStorage.setItem(AUTH_KEY,id):localStorage.removeItem(AUTH_KEY); }catch(e){} };
@@ -3924,6 +3932,7 @@ function firstAllowed(){ const g=visGroups()[0]; return g?g.v[0][0]:null; }
 function applyAuthUI(){
   let chip=document.getElementById('userChip');
   if(!chip){ chip=document.createElement('button'); chip.id='userChip'; chip.style.cssText='background:none;border:1px solid #B9CBD8;color:#B9CBD8;border-radius:10px;padding:3px 8px;font:700 11px Cairo,sans-serif;cursor:pointer'; chip.onclick=()=>{ if(confirm('تسجيل الخروج؟')) doLogout(); }; const ss=document.getElementById('syncStatus'); ss.parentNode.insertBefore(chip,ss.nextSibling); }
+  document.body.classList.toggle('nonadmin',!isAdmin());
   chip.textContent='👤 '+curUser.name+(isAdmin()?' (مدير)':'')+' ⎋';
   const sig=visGroups().map(g=>g.v.map(x=>x[0]).join('.')).join('|');
   const act=document.querySelector('.view.active'), cur=act?act.id.replace('view-',''):'dashboard';
@@ -3969,14 +3978,14 @@ function removeUser(id){
   if(!confirm('حذف '+u.name+'؟')) return; data.users=data.users.filter(x=>x.id!==id); saveData(); renderUsers();
 }
 function permOne(id,view,on){ const u=data.users.find(x=>x.id===id); if(!u||!isAdmin()) return; const s=new Set(u.perms||[]); on?s.add(view):s.delete(view); u.perms=[...s]; saveData(); renderUsers(); }
-function permGroup(id,gid,on){ const u=data.users.find(x=>x.id===id), g=GROUPS.find(x=>x.id===gid); if(!u||!g||!isAdmin()) return; const s=new Set(u.perms||[]); g.v.forEach(x=>{ if(x[0]!=='users') on?s.add(x[0]):s.delete(x[0]); }); u.perms=[...s]; saveData(); renderUsers(); }
+function permGroup(id,gid,on){ const u=data.users.find(x=>x.id===id), g=GROUPS.find(x=>x.id===gid); if(!u||!g||!isAdmin()) return; const s=new Set(u.perms||[]); g.v.forEach(x=>{ if(!ADMIN_ONLY.includes(x[0])) on?s.add(x[0]):s.delete(x[0]); }); u.perms=[...s]; saveData(); renderUsers(); }
 function renderUsers(){
   const box=document.getElementById('usrList'); if(!box||!isAdmin()) return;
   const feat=`<div class="card"><b>🧩 المزايا</b><p class="section-sub">إلغاء ميزة بيخفيها عن الكل (والبيانات بتفضل محفوظة)</p><div class="pm-s">${Object.entries(FEATURES).map(([k,l])=>`<label><input type="checkbox" ${data.features[k]===false?'':'checked'} onchange="toggleFeature('${k}',this.checked)"> ${l}</label>`).join('')}</div></div>`;
   box.innerHTML=feat+data.users.map(u=>{
     const perms=u.perms||[];
     const tree=u.role==='admin'?'<div class="section-sub" style="margin:8px 0 0">صلاحيات كاملة على كل التبويبات + إدارة المستخدمين.</div>':
-      GROUPS.map(g=>{ const vs=g.v.filter(x=>x[0]!=='users'); if(!vs.length) return ''; const all=vs.every(x=>perms.includes(x[0]));
+      GROUPS.map(g=>{ const vs=g.v.filter(x=>!ADMIN_ONLY.includes(x[0])); if(!vs.length) return ''; const all=vs.every(x=>perms.includes(x[0]));
         return `<div class="pm-g"><label><input type="checkbox" ${all?'checked':''} onchange="permGroup('${u.id}','${g.id}',this.checked)"> <b>${g.ic} ${g.t}</b></label><div class="pm-s">${vs.map(([v,l])=>`<label><input type="checkbox" ${perms.includes(v)?'checked':''} onchange="permOne('${u.id}','${v}',this.checked)"> ${l}</label>`).join('')}</div></div>`; }).join('');
     return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${u.role==='admin'?'👑':'👤'} ${escapeHtml(u.name)}</b>
       <span style="display:flex;gap:6px;align-items:center"><select onchange="setRole('${u.id}',this.value)"><option value="user" ${u.role!=='admin'?'selected':''}>مستخدم</option><option value="admin" ${u.role==='admin'?'selected':''}>مدير</option></select>
@@ -3994,7 +4003,7 @@ function featRender(){ renderToday(); renderRecurring(); renderGoals(); renderSh
 function renderToday(){
   const b=document.getElementById('todayBox'); if(!b) return;
   const t=localISO(), i=calDayInfo(t), cur=t.slice(0,7), P=planItems(cur), tE=P.reduce((x,y)=>x+y.est,0), tA=P.reduce((x,y)=>x+y.act,0);
-  const soon=(data.debts||[]).filter(d=>{const r=Number(d.amount)-Number(d.paidAmount||0); return r>0&&d.dueDate&&d.dueDate>=t&&(new Date(d.dueDate)-new Date(t))/864e5<=7;});
+  const soon=(isAdmin()?(data.debts||[]):[]).filter(d=>{const r=Number(d.amount)-Number(d.paidAmount||0); return r>0&&d.dueDate&&d.dueDate>=t&&(new Date(d.dueDate)-new Date(t))/864e5<=7;});
   const exp=[...(data.medicineInventory||[]),...(data.foodInventory||[])].filter(x=>x.expiry&&x.expiry>=t&&(new Date(x.expiry)-new Date(t))/864e5<=30);
   const sec=(h,L)=>L.length?`<div class="card"><h2 class="section-title" style="font-size:15px">${h}</h2>${L.join('')}</div>`:'';
   b.innerHTML=(i.hol?`<div class="card">🎉 ${i.hol}</div>`:'')+sec('📚 مواعيد الأولاد',i.ls.map(kdCard))+
@@ -4037,13 +4046,15 @@ function renderGoals(){
     return `<div class="card"><div style="display:flex;justify-content:space-between"><b>${p>=100?'🏆':'🎯'} ${escapeHtml(g.name)}</b><span>${fmt(g.saved)} / ${fmt(g.target)}</span></div><div class="pf-bar"><i style="width:${p}%;background:var(--pine)"></i></div><small>${p}% ${g.date?'· لحد '+g.date:''} ${p<100?need:''}</small><div style="margin-top:8px;display:flex;gap:6px"><button class="btn btn-primary" onclick="goalAdd('${g.id}')">➕ إضافة مبلغ</button><button class="btn btn-danger" onclick="removeGoal('${g.id}')">🗑️</button></div></div>`; }).join('')||'<div class="empty-state">مفيش أهداف</div>';
 }
 /* shopping */
-function addShop(){ const t=gv('shText').trim(); if(!t) return; data.shopping.push({id:uid(),text:t,done:false,by:curUser?curUser.name:''}); document.getElementById('shText').value=''; saveData(); renderShop(); }
+function addShop(){ const t=gv('shText').trim(); if(!t) return showToast('اكتب الصنف'); data.shopping.push({id:uid(),name:t,count:parseFloat(gv('shCount'))||1,qty:gv('shQty').trim(),val:parseFloat(gv('shVal'))||0,done:false,by:curUser?curUser.name:''}); ['shText','shCount','shQty','shVal'].forEach(i=>document.getElementById(i).value=''); saveData(); renderShop(); }
 function toggleShop(id){ const x=data.shopping.find(i=>i.id===id); x.done=!x.done; saveData(); renderShop(); }
+function removeShop(id){ data.shopping=data.shopping.filter(x=>x.id!==id); saveData(); renderShop(); }
 function clearShop(){ data.shopping=data.shopping.filter(x=>!x.done); saveData(); renderShop(); }
-function renderShop(){ const b=document.getElementById('shList'); if(!b) return; b.innerHTML=data.shopping.map(x=>`<label class="kd-item" style="${x.done?'opacity:.5;text-decoration:line-through':''}"><span><input type="checkbox" ${x.done?'checked':''} onchange="toggleShop('${x.id}')"> ${escapeHtml(x.text)}</span><small>${escapeHtml(x.by||'')}</small></label>`).join('')||'<div class="empty-state">القايمة فاضية</div>'; }
+function renderShop(){ const b=document.getElementById('shList'); if(!b) return; const L=data.shopping, v=x=>Number(x.val)||0, todo=L.filter(x=>!x.done).reduce((p,x)=>p+v(x),0), got=L.filter(x=>x.done).reduce((p,x)=>p+v(x),0);
+  b.innerHTML=L.length?`<table class="sh-t"><tr><th></th><th>الصنف</th><th>العدد</th><th>الكمية</th><th>القيمة</th><th></th></tr>${L.map(x=>`<tr class="${x.done?'done':''}"><td><input type="checkbox" ${x.done?'checked':''} onchange="toggleShop('${x.id}')"></td><td><b>${escapeHtml(x.name||x.text||'')}</b><br><small>${escapeHtml(x.by||'')}</small></td><td>${x.count||1}</td><td>${escapeHtml(x.qty||'')}</td><td>${v(x)?fmt(v(x)):''}</td><td><button class="btn btn-danger btn-sm" onclick="removeShop('${x.id}')">✕</button></td></tr>`).join('')}</table><div class="kd-item" style="margin-top:10px"><span>المتبقي للشراء</span><b>${fmt(todo)}</b></div><div class="kd-item"><span>اللي اتشرى</span><b>${fmt(got)}</b></div>`:'<div class="empty-state">القايمة فاضية</div>'; }
 function toggleFeature(k,on){ if(!isAdmin()) return; data.features[k]=on; saveData(); navSig=''; authRefresh(); renderUsers(); }
 document.getElementById('tabNav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]'); if(b&&FEATURES[b.dataset.view]) featRender();});
-Object.assign(window,{addRecurring,removeRecurring,addGoal,goalAdd,removeGoal,addShop,toggleShop,clearShop,toggleFeature,renderRecurring});
+Object.assign(window,{addRecurring,removeRecurring,addGoal,goalAdd,removeGoal,addShop,toggleShop,removeShop,clearShop,toggleFeature,renderRecurring});
 
 /* ============ PLAN vs ACTUAL + SAVINGS ACHIEVEMENTS ============ */
 function setMainBudget(id,val){
@@ -4156,7 +4167,7 @@ function calDayInfo(iso){
     hol:CAL_HOL[iso.slice(5)],
     ev:kdEvents().filter(e=>e.date===iso),
     ls:kdSched().filter(s=>s.wd===wd&&!(s.kind==='school'&&wd===5)).sort(kdSort),
-    debts:(data.debts||[]).filter(x=>x.dueDate===iso&&Number(x.amount)-Number(x.paidAmount||0)>0)
+    debts:(isAdmin()?(data.debts||[]):[]).filter(x=>x.dueDate===iso&&Number(x.amount)-Number(x.paidAmount||0)>0)
   };
 }
 function setCalMonth(m){ calMonth=m; calSel=CAL_YEAR+'-'+pad2(m+1)+'-01'; renderCalendar(); }
