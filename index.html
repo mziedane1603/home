@@ -641,6 +641,14 @@ header{padding-bottom:12px!important}
 .pf-card.warn{border-color:#C79A1E}.pf-card.bad{border-color:var(--danger)}.pf-bar{height:8px;border-radius:6px;background:var(--line);margin:8px 0;overflow:hidden}.pf-bar i{display:block;height:100%}
 .sv-item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}.sv-item b{color:var(--pine)}
 </style>
+<style>
+#authGate{position:fixed;inset:0;z-index:1000;background:var(--cream);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.ag-box{width:100%;max-width:380px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.ag-box h2{margin:0 0 6px;font:800 19px Cairo,sans-serif;color:var(--espresso);text-align:center}.ag-box .field{margin-top:10px}
+.ag-msg{color:var(--danger);font:700 12px Cairo,sans-serif;min-height:18px;margin-top:8px;text-align:center}
+.pm-g{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}.pm-s{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13px}
+.pm-s label,.pm-g>label{display:flex;gap:6px;align-items:center}
+</style>
 </head>
 <body>
 
@@ -1356,6 +1364,28 @@ header{padding-bottom:12px!important}
     </div>
   </section>
 
+
+  <section class="view" id="view-users">
+    <h2 class="section-title">👥 المستخدمين والصلاحيات</h2>
+    <p class="section-sub">المدير بيشوف كل حاجة. لكل مستخدم اختار التبويبات الرئيسية والفرعية المسموحة له.</p>
+    <div class="card">
+      <div class="form-row">
+        <div class="field"><label>الاسم</label><input type="text" id="usrName" placeholder="مثال: ماما"></div>
+        <div class="field"><label>الرقم السري (4–8 أرقام)</label><input type="password" id="usrPin" inputmode="numeric" maxlength="8"></div>
+        <div class="field"><label>الدور</label><select id="usrRole"><option value="user">مستخدم</option><option value="admin">مدير</option></select></div>
+        <div class="btn-group"><button class="btn btn-primary" onclick="addUser()">➕ إضافة مستخدم</button></div>
+      </div>
+    </div>
+    <div id="usrList"></div>
+  </section>
+
+  <section class="view" id="view-today"><h2 class="section-title">☀️ النهارده</h2><div id="todayBox"></div></section>
+  <section class="view" id="view-goals"><h2 class="section-title">🎯 أهداف الادخار</h2>
+    <div class="card"><div class="form-row"><div class="field"><label>الهدف</label><input type="text" id="gName" placeholder="مثال: رحلة الصيف"></div><div class="field"><label>المبلغ المطلوب</label><input type="number" id="gTarget" inputmode="decimal"></div><div class="field"><label>الموعد</label><input type="date" id="gDate"></div><div class="btn-group"><button class="btn btn-primary" onclick="addGoal()">➕ إضافة</button></div></div></div><div id="goalList"></div></section>
+  <section class="view" id="view-recurring"><h2 class="section-title">🔁 المصاريف المتكررة</h2><p class="section-sub">بتتسجل لوحدها كل شهر في يومها وبتدخل في الخطة</p>
+    <div class="card"><div class="form-row"><div class="field"><label>الاسم</label><input type="text" id="rTitle" placeholder="مثال: إيجار"></div><div class="field"><label>المبلغ</label><input type="number" id="rAmount" inputmode="decimal"></div><div class="field"><label>يوم الشهر (1–28)</label><input type="number" id="rDay" min="1" max="28" value="1"></div><div class="field"><label>البند الرئيسي</label><select id="rMain" onchange="renderRecurring()"></select></div><div class="field"><label>الفرعي</label><select id="rSub"></select></div><div class="field"><label>الفرد</label><select id="rMember"></select></div><div class="btn-group"><button class="btn btn-primary" onclick="addRecurring()">➕ إضافة</button></div></div></div><div id="recList"></div></section>
+  <section class="view" id="view-shopping"><h2 class="section-title">🛒 قايمة المشتريات</h2>
+    <div class="card"><div class="form-row"><div class="field field-full"><label>صنف جديد</label><input type="text" id="shText" onkeydown="if(event.key==='Enter')addShop()"></div><div class="btn-group"><button class="btn btn-primary" onclick="addShop()">➕</button><button class="btn btn-outline" onclick="clearShop()">🧹 مسح اللي اتشرى</button></div></div></div><div class="card" id="shList"></div></section>
 </main>
 
 <nav id="tabNav" style="display:none">
@@ -1373,6 +1403,7 @@ header{padding-bottom:12px!important}
   <button data-view="budget"><span class="nav-ic">🎯</span>الخطة</button>
   <button data-view="quarterly"><span class="nav-ic">📅</span>ربع سنوي</button>
   <button data-view="calendar"></button><button data-view="schedule"></button>
+  <button data-view="users"></button><button data-view="today"></button><button data-view="goals"></button><button data-view="recurring"></button><button data-view="shopping"></button>
   <button data-view="backup"><span class="nav-ic">💾</span>نسخ احتياطي</button>
 </nav>
 
@@ -1407,6 +1438,7 @@ header{padding-bottom:12px!important}
 <div class="toast" id="toast"></div>
 <button id="fab" onclick="go('expense',true)" aria-label="إضافة مصروف">＋</button>
 <div id="appNav"></div>
+<div id="authGate"></div>
 
 <script type="module">
 /* ============ FIREBASE SETUP ============ */
@@ -1445,10 +1477,11 @@ const ACCOUNTS = {
   savings: {label: '🎯 ادخار'}
 };
 
+let curUser=null, authReady=false, gateMode=null, navSig='';
 function defaultData(){
   return {
     openingBalance: {cash:0, bank:0, savings:0, debts:0},
-    budgets: {}, mainBudgets: {},       // {subId: monthly estimate}
+    budgets: {}, mainBudgets: {}, users: [], goals: [], shopping: [], recurring: [], features: {},       // {subId: monthly estimate}
     familyMembers: [],
     incomeTypes: [],
     mainExpenses: [], // {id, name, subs:[{id,name}]}
@@ -1470,6 +1503,9 @@ function migrateData(d){
   d.openingBalance = Object.assign({cash:0, bank:0, savings:0, debts:0}, d.openingBalance||{});
   if(!d.budgets || typeof d.budgets !== 'object') d.budgets = {};
   if(!d.mainBudgets || typeof d.mainBudgets !== 'object') d.mainBudgets = {};
+  if(!Array.isArray(d.users)) d.users = [];
+  ['goals','shopping','recurring'].forEach(k=>{ if(!Array.isArray(d[k])) d[k]=[]; });
+  if(!d.features||typeof d.features!=='object') d.features={};
   (d.incomeTx||[]).forEach(t=>{ if(!t.account) t.account = 'cash'; });
   (d.expenseTx||[]).forEach(t=>{ if(!t.account) t.account = 'cash'; });
   if(!d.debts) d.debts = [];
@@ -1555,6 +1591,7 @@ function attachSnapshotListener(){
     renderAll();
     setSyncStatus('synced');
     firstSyncDone = true;
+    authReady = true; authRefresh();
   }, err=>{
     console.error('sync error', err);
     setSyncStatus('error');
@@ -3375,8 +3412,10 @@ function importBackup(event){
     try{
       const imported = JSON.parse(e.target.result);
       if(!confirm('سيتم استبدال جميع البيانات الحالية بالنسخة المستوردة. هل تريد المتابعة؟')) return;
+      if(!isAdmin()){ showToast('للمدير فقط'); return; }
       const importedPersonal = imported.personalExpenses; delete imported.personalExpenses;
-      data = migrateData(Object.assign(defaultData(), imported));
+      const keepUsers = data.users; delete imported.users;
+      data = migrateData(Object.assign(defaultData(), imported)); data.users = keepUsers;
       saveData();
       if(importedPersonal && Array.isArray(importedPersonal.items)){ personalData = Object.assign(defaultPersonalData(), importedPersonal); savePersonalData(); renderPersonalAll(); }
       renderAll();
@@ -3389,6 +3428,7 @@ function importBackup(event){
   event.target.value = '';
 }
 function resetAll(){
+  if(!isAdmin()){ showToast('للمدير فقط'); return; }
   if(!confirm('سيتم حذف جميع البيانات نهائيًا. هل أنت متأكد؟')) return;
   if(!confirm('تأكيد أخير: هذا الإجراء لا يمكن التراجع عنه. متابعة؟')) return;
   data = defaultData();
@@ -3632,6 +3672,7 @@ function fillBudgetFromAvg(){
 
 /* ============ INIT ============ */
 function renderAll(){
+  authRefresh();
   renderSetup();
   populateAllSelects();
   renderIncomeTable();
@@ -3640,7 +3681,7 @@ function renderAll(){
   renderDashboard();
   renderReport();
   renderInsightsCenter();
-  kdRender();
+  kdRender(); featRender();
   if(document.getElementById('view-compare').classList.contains('active')) renderCompare();
   if(document.getElementById('view-debtreport').classList.contains('active')) renderDebtReport();
   if(document.getElementById('view-budget').classList.contains('active')) renderBudget();
@@ -3735,16 +3776,16 @@ function renderInsightsCenter(){
 
 /* ============ APP NAVIGATION (5 groups + sub-tabs) ============ */
 const GROUPS=[
- {id:'home',ic:'🏠',t:'الرئيسية',v:[['dashboard','📊 الملخص'],['rewards','🏆 الإنجازات'],['insights','💡 النصايح']]},
+ {id:'home',ic:'🏠',t:'الرئيسية',v:[['today','☀️ النهارده'],['dashboard','📊 الملخص'],['goals','🎯 أهداف الادخار'],['rewards','🏆 الإنجازات'],['insights','💡 النصايح']]},
  {id:'tx',ic:'🧾',t:'الحركات',v:[['expense','🧾 المصروفات'],['income','💰 الإيرادات'],['masrofy','👛 مصروفي']]},
- {id:'manage',ic:'🗂️',t:'الإدارة',v:[['debts','🤝 المديونية'],['debtreport','📑 تقرير الديون'],['inventory','📦 المخزون'],['budget','🎯 الخطة الشهرية']]},
+ {id:'manage',ic:'🗂️',t:'الإدارة',v:[['debts','🤝 المديونية'],['debtreport','📑 تقرير الديون'],['inventory','📦 المخزون'],['budget','🎯 الخطة الشهرية'],['recurring','🔁 متكررة']]},
  {id:'reports',ic:'📈',t:'التقارير',v:[['reports','📈 التقارير'],['quarterly','📅 ربع سنوي'],['compare','📆 مقارنة سنوية']]},
- {id:'plan',ic:'📅',t:'الجدول',v:[['calendar','📅 كليندر 2027'],['schedule','📚 الدروس والمدرسة']]},
- {id:'more',ic:'⚙️',t:'المزيد',v:[['setup','⚙️ التعريفات'],['backup','💾 نسخ احتياطي']]}
+ {id:'plan',ic:'📅',t:'الجدول',v:[['calendar','📅 كليندر 2027'],['schedule','📚 الدروس والمدرسة'],['shopping','🛒 المشتريات']]},
+ {id:'more',ic:'⚙️',t:'المزيد',v:[['setup','⚙️ التعريفات'],['backup','💾 نسخ احتياطي'],['users','👥 المستخدمين']]}
 ];
-function go(view){ document.querySelector('#tabNav button[data-view='+view+']').click(); }
+function go(view){ if(curUser&&!canView(view)){ showToast('مش مسموح لك بالتبويب ده'); return; } document.querySelector('#tabNav button[data-view='+view+']').click(); }
 function syncNav(view){
-  const g=GROUPS.find(x=>x.v.some(y=>y[0]===view))||GROUPS[0];
+  const VG=visGroups(), g=VG.find(x=>x.v.some(y=>y[0]===view))||VG[0]||GROUPS[0];
   document.querySelectorAll('#appNav button').forEach(b=>b.classList.toggle('active',b.dataset.g===g.id));
   const sub=document.getElementById('subTabs');
   sub.style.display=g.v.length>1?'flex':'none';
@@ -3752,7 +3793,8 @@ function syncNav(view){
   document.getElementById('fab').style.display=view==='insights'?'flex':'none';
   window.scrollTo(0,0);
 }
-document.getElementById('appNav').innerHTML=GROUPS.map(g=>`<button data-g="${g.id}" onclick="go('${g.v[0][0]}')"><span class="ic">${g.ic}</span>${g.t}</button>`).join('');
+function buildAppNav(){ document.getElementById('appNav').innerHTML=visGroups().map(g=>`<button data-g="${g.id}" onclick="go('${g.v[0][0]}')"><span class="ic">${g.ic}</span>${g.t}</button>`).join(''); }
+buildAppNav();
 document.getElementById('tabNav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]'); if(!b) return; if(b.dataset.view==='insights'||b.dataset.view==='rewards') renderInsightsCenter(); syncNav(b.dataset.view);});
 const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
 setHH(); addEventListener('resize',setHH); syncNav('dashboard');
@@ -3830,6 +3872,178 @@ Object.assign(window, {
   setDashPeriod, toggleCatOpen, go, localISO, toggleForm, migratePersonal, openRollModal, populateRollSub, closeRollModal, saveRoll, unrollDebt
 });
 
+
+
+/* ============ IN-APP USERS & PERMISSIONS ============ */
+const AUTH_KEY='hh_session_uid';
+let authFails=0, authLockUntil=0, authPick=null;
+function isAdmin(){ return !!curUser && curUser.role==='admin'; }
+function canView(v){ if(v!=='users'&&data.features&&data.features[v]===false) return false; return !!curUser && (v==='users' ? isAdmin() : (isAdmin() || (curUser.perms||[]).includes(v))); }
+function visGroups(){ return GROUPS.map(g=>Object.assign({},g,{v:g.v.filter(x=>!curUser||canView(x[0]))})).filter(g=>g.v.length); }
+const authStored=()=>{ try{return localStorage.getItem(AUTH_KEY);}catch(e){return null;} };
+const authStore=id=>{ try{ id?localStorage.setItem(AUTH_KEY,id):localStorage.removeItem(AUTH_KEY); }catch(e){} };
+const hexOf=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPin(pin,salt){
+  try{
+    if(window.crypto&&crypto.subtle){
+      const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+      return hexOf(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:100000,hash:'SHA-256'},k,256));
+    }
+  }catch(e){}
+  let h=2166136261; for(const c of salt+':'+pin){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return 'f'+(h>>>0).toString(16);
+}
+const newSalt=()=>hexOf(crypto.getRandomValues(new Uint8Array(12)));
+const validPin=p=>/^\d{4,8}$/.test(p);
+const gv=i=>(document.getElementById(i)||{value:''}).value;
+function gateSet(mode,html){ const g=document.getElementById('authGate'); gateMode=mode; g.innerHTML=html; g.style.display='flex'; }
+function authMsg(t){ const e=document.getElementById('agMsg'); if(e) e.textContent=t; }
+
+function authRefresh(){
+  if(!authReady) return;
+  if(!data.users.length){ curUser=null; if(gateMode!=='setup') gateSet('setup',`<div class="ag-box"><h2>🏠 أهلاً بيك</h2><p class="section-sub" style="text-align:center">أنشئ حساب المدير (بيتحكم في كل حاجة)</p>
+    <div class="field"><label>اسم المدير</label><input type="text" id="agName"></div>
+    <div class="field"><label>الرقم السري (4–8 أرقام)</label><input type="password" id="agPin" inputmode="numeric" maxlength="8"></div>
+    <div class="field"><label>تأكيد الرقم السري</label><input type="password" id="agPin2" inputmode="numeric" maxlength="8"></div>
+    <div class="ag-msg" id="agMsg"></div><button class="btn btn-primary" style="width:100%" onclick="createAdmin()">إنشاء والدخول</button></div>`); return; }
+  if(curUser){ const f=data.users.find(u=>u.id===curUser.id); if(!f){ doLogout(); return; } curUser=f; }
+  else { const u=data.users.find(x=>x.id===authStored()); if(u) curUser=u; }
+  if(!curUser){
+    const sig=data.users.map(u=>u.id).join();
+    if(gateMode!=='login:'+sig){ if(!data.users.some(u=>u.id===authPick)) authPick=data.users[0].id;
+      gateSet('login:'+sig,`<div class="ag-box"><h2>🏠 تسجيل الدخول</h2><div class="chip-row" id="agUsers" style="justify-content:center;margin:10px 0">${data.users.map(u=>`<button type="button" class="chip ${u.id===authPick?'active':''}" onclick="authPickUser('${u.id}')">${escapeHtml(u.name)}</button>`).join('')}</div>
+      <div class="field"><label>الرقم السري</label><input type="password" id="agPin" inputmode="numeric" maxlength="8" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="ag-msg" id="agMsg"></div><button class="btn btn-primary" style="width:100%" onclick="doLogin()">دخول</button></div>`); }
+    return;
+  }
+  if(!visGroups().length){ if(gateMode!=='none') gateSet('none',`<div class="ag-box"><h2>🔒 مفيش صلاحيات</h2><p class="section-sub" style="text-align:center">كلّم المدير يديك صلاحيات على تبويبات.</p><button class="btn btn-primary" style="width:100%" onclick="doLogout()">خروج</button></div>`); return; }
+  document.getElementById('authGate').style.display='none'; gateMode=null;
+  applyAuthUI(); runRecurring();
+}
+function authPickUser(id){ authPick=id; document.querySelectorAll('#agUsers .chip').forEach((b,i)=>b.classList.toggle('active',data.users[i].id===id)); }
+function firstAllowed(){ const g=visGroups()[0]; return g?g.v[0][0]:null; }
+function applyAuthUI(){
+  let chip=document.getElementById('userChip');
+  if(!chip){ chip=document.createElement('button'); chip.id='userChip'; chip.style.cssText='background:none;border:1px solid #B9CBD8;color:#B9CBD8;border-radius:10px;padding:3px 8px;font:700 11px Cairo,sans-serif;cursor:pointer'; chip.onclick=()=>{ if(confirm('تسجيل الخروج؟')) doLogout(); }; const ss=document.getElementById('syncStatus'); ss.parentNode.insertBefore(chip,ss.nextSibling); }
+  chip.textContent='👤 '+curUser.name+(isAdmin()?' (مدير)':'')+' ⎋';
+  const sig=visGroups().map(g=>g.v.map(x=>x[0]).join('.')).join('|');
+  const act=document.querySelector('.view.active'), cur=act?act.id.replace('view-',''):'dashboard';
+  if(sig!==navSig){ navSig=sig; buildAppNav(); syncNav(canView(cur)?cur:firstAllowed()); }
+  if(!canView(cur)){ const f=firstAllowed(); if(f) go(f); }
+}
+async function createAdmin(){
+  const name=gv('agName').trim(), p=gv('agPin'), p2=gv('agPin2');
+  if(!name) return authMsg('اكتب الاسم'); if(!validPin(p)) return authMsg('الرقم السري 4 إلى 8 أرقام'); if(p!==p2) return authMsg('الرقمين مش متطابقين');
+  if(data.users.length) return authRefresh();
+  const salt=newSalt(); const u={id:uid(),name,role:'admin',salt,hash:await hashPin(p,salt),perms:[]};
+  data.users.push(u); saveData(); curUser=u; authStore(u.id); gateMode=null; authRefresh(); go('dashboard');
+}
+async function doLogin(){
+  const now=Date.now(); if(now<authLockUntil) return authMsg('استنى '+Math.ceil((authLockUntil-now)/1000)+' ثانية وجرّب تاني');
+  const u=data.users.find(x=>x.id===authPick), pin=gv('agPin'); if(!u||!pin) return authMsg('اختار المستخدم واكتب الرقم السري');
+  if(await hashPin(pin,u.salt)===u.hash){ authFails=0; curUser=u; authStore(u.id); gateMode=null; navSig=''; authRefresh(); const f=firstAllowed(); if(f) go(f); }
+  else { if(++authFails>=5){ authLockUntil=Date.now()+30000; authFails=0; } authMsg('الرقم السري غلط'); }
+}
+function doLogout(){ curUser=null; authStore(null); gateMode=null; navSig=''; const c=document.getElementById('userChip'); if(c) c.remove(); authRefresh(); }
+
+async function addUser(){
+  if(!isAdmin()) return;
+  const name=gv('usrName').trim(), pin=gv('usrPin'), role=gv('usrRole');
+  if(!name) return showToast('اكتب الاسم'); if(!validPin(pin)) return showToast('الرقم السري 4 إلى 8 أرقام');
+  if(data.users.some(u=>u.name===name)) return showToast('الاسم ده موجود');
+  const salt=newSalt(); data.users.push({id:uid(),name,role,salt,hash:await hashPin(pin,salt),perms:role==='admin'?[]:['dashboard']});
+  document.getElementById('usrName').value=''; document.getElementById('usrPin').value=''; saveData(); renderUsers(); showToast('تمت إضافة '+name);
+}
+async function changePin(id){
+  const u=data.users.find(x=>x.id===id); if(!u||!isAdmin()) return;
+  const p=prompt('الرقم السري الجديد لـ '+u.name+' (4–8 أرقام)'); if(p===null) return; if(!validPin(p)) return showToast('الرقم السري 4 إلى 8 أرقام');
+  u.salt=newSalt(); u.hash=await hashPin(p,u.salt); saveData(); showToast('تم تغيير الرقم السري');
+}
+function setRole(id,role){
+  const u=data.users.find(x=>x.id===id); if(!u||!isAdmin()) return;
+  if(u.role==='admin'&&role!=='admin'&&data.users.filter(x=>x.role==='admin').length<2){ showToast('لازم يفضل مدير واحد على الأقل'); return renderUsers(); }
+  u.role=role; if(role!=='admin'&&!(u.perms||[]).length) u.perms=['dashboard']; saveData(); renderUsers();
+}
+function removeUser(id){
+  const u=data.users.find(x=>x.id===id); if(!u||!isAdmin()) return;
+  if(u.id===curUser.id) return showToast('مينفعش تحذف نفسك');
+  if(!confirm('حذف '+u.name+'؟')) return; data.users=data.users.filter(x=>x.id!==id); saveData(); renderUsers();
+}
+function permOne(id,view,on){ const u=data.users.find(x=>x.id===id); if(!u||!isAdmin()) return; const s=new Set(u.perms||[]); on?s.add(view):s.delete(view); u.perms=[...s]; saveData(); renderUsers(); }
+function permGroup(id,gid,on){ const u=data.users.find(x=>x.id===id), g=GROUPS.find(x=>x.id===gid); if(!u||!g||!isAdmin()) return; const s=new Set(u.perms||[]); g.v.forEach(x=>{ if(x[0]!=='users') on?s.add(x[0]):s.delete(x[0]); }); u.perms=[...s]; saveData(); renderUsers(); }
+function renderUsers(){
+  const box=document.getElementById('usrList'); if(!box||!isAdmin()) return;
+  const feat=`<div class="card"><b>🧩 المزايا</b><p class="section-sub">إلغاء ميزة بيخفيها عن الكل (والبيانات بتفضل محفوظة)</p><div class="pm-s">${Object.entries(FEATURES).map(([k,l])=>`<label><input type="checkbox" ${data.features[k]===false?'':'checked'} onchange="toggleFeature('${k}',this.checked)"> ${l}</label>`).join('')}</div></div>`;
+  box.innerHTML=feat+data.users.map(u=>{
+    const perms=u.perms||[];
+    const tree=u.role==='admin'?'<div class="section-sub" style="margin:8px 0 0">صلاحيات كاملة على كل التبويبات + إدارة المستخدمين.</div>':
+      GROUPS.map(g=>{ const vs=g.v.filter(x=>x[0]!=='users'); if(!vs.length) return ''; const all=vs.every(x=>perms.includes(x[0]));
+        return `<div class="pm-g"><label><input type="checkbox" ${all?'checked':''} onchange="permGroup('${u.id}','${g.id}',this.checked)"> <b>${g.ic} ${g.t}</b></label><div class="pm-s">${vs.map(([v,l])=>`<label><input type="checkbox" ${perms.includes(v)?'checked':''} onchange="permOne('${u.id}','${v}',this.checked)"> ${l}</label>`).join('')}</div></div>`; }).join('');
+    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>${u.role==='admin'?'👑':'👤'} ${escapeHtml(u.name)}</b>
+      <span style="display:flex;gap:6px;align-items:center"><select onchange="setRole('${u.id}',this.value)"><option value="user" ${u.role!=='admin'?'selected':''}>مستخدم</option><option value="admin" ${u.role==='admin'?'selected':''}>مدير</option></select>
+      <button class="btn btn-outline" onclick="changePin('${u.id}')">🔑</button><button class="btn btn-danger" onclick="removeUser('${u.id}')">🗑️</button></span></div>${tree}</div>`;
+  }).join('');
+}
+document.getElementById('tabNav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]'); if(b&&b.dataset.view==='users') renderUsers();});
+Object.assign(window,{createAdmin,doLogin,doLogout,authPickUser,addUser,changePin,setRole,removeUser,permOne,permGroup});
+
+
+/* ============ FEATURES: today / recurring / goals / shopping ============ */
+const FEATURES={today:'☀️ النهارده',goals:'🎯 الأهداف',recurring:'🔁 المتكررة',shopping:'🛒 المشتريات',calendar:'📅 الكليندر',schedule:'📚 الدروس'};
+let recRan=false;
+function featRender(){ renderToday(); renderRecurring(); renderGoals(); renderShop(); }
+function renderToday(){
+  const b=document.getElementById('todayBox'); if(!b) return;
+  const t=localISO(), i=calDayInfo(t), cur=t.slice(0,7), P=planItems(cur), tE=P.reduce((x,y)=>x+y.est,0), tA=P.reduce((x,y)=>x+y.act,0);
+  const soon=(data.debts||[]).filter(d=>{const r=Number(d.amount)-Number(d.paidAmount||0); return r>0&&d.dueDate&&d.dueDate>=t&&(new Date(d.dueDate)-new Date(t))/864e5<=7;});
+  const exp=[...(data.medicineInventory||[]),...(data.foodInventory||[])].filter(x=>x.expiry&&x.expiry>=t&&(new Date(x.expiry)-new Date(t))/864e5<=30);
+  const sec=(h,L)=>L.length?`<div class="card"><h2 class="section-title" style="font-size:15px">${h}</h2>${L.join('')}</div>`:'';
+  b.innerHTML=(i.hol?`<div class="card">🎉 ${i.hol}</div>`:'')+sec('📚 مواعيد الأولاد',i.ls.map(kdCard))+
+    sec('📌 أحداث',i.ev.map(e=>`<div class="kd-item"><b>${escapeHtml(e.title)}</b></div>`))+
+    sec('🤝 ديون خلال 7 أيام',soon.map(d=>`<div class="kd-item"><div><b>${escapeHtml(d.person)}</b><small>${d.dueDate} · ${fmt(Number(d.amount)-Number(d.paidAmount||0))}</small></div></div>`))+
+    sec('💊 صلاحية قربت (30 يوم)',exp.map(x=>`<div class="kd-item"><div><b>${escapeHtml(x.name)}</b><small>${x.expiry}</small></div></div>`))+
+    `<div class="card"><h2 class="section-title" style="font-size:15px">🎯 خطة الشهر</h2>${tE?`صرفت ${fmt(tA)} من ${fmt(tE)} (${Math.round(tA/tE*100)}%)`:'لسه مفيش خطة — حددها من تبويب الخطة'}</div>`;
+}
+/* recurring */
+function renderRecurring(){
+  const m=document.getElementById('rMain'); if(!m) return;
+  const keepM=m.value; m.innerHTML=data.mainExpenses.map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join(''); if(data.mainExpenses.some(x=>x.id===keepM)) m.value=keepM;
+  const mm=data.mainExpenses.find(x=>x.id===m.value); document.getElementById('rSub').innerHTML=((mm&&mm.subs)||[]).map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join('')||'<option value="">—</option>';
+  const me=document.getElementById('rMember'), kp=me.value; me.innerHTML=data.familyMembers.map(x=>`<option value="${x.id}">${escapeHtml(x.name)}</option>`).join(''); if(data.familyMembers.some(x=>x.id===kp)) me.value=kp;
+  document.getElementById('recList').innerHTML=data.recurring.map(r=>`<div class="kd-item"><div><b>🔁 ${escapeHtml(r.title)} — ${fmt(r.amount)}</b><small>يوم ${r.day} من كل شهر</small></div><button class="btn btn-danger" onclick="removeRecurring('${r.id}')">🗑️</button></div>`).join('')||'<div class="empty-state">مفيش مصاريف متكررة</div>';
+}
+function addRecurring(){
+  const title=gv('rTitle').trim(), amount=parseFloat(gv('rAmount')), day=parseInt(gv('rDay')), mainId=gv('rMain'), memberId=gv('rMember');
+  if(!title||!(amount>0)||!(day>=1&&day<=28)) return showToast('اكتب الاسم والمبلغ ويوم من 1 إلى 28'); if(!mainId||!memberId) return showToast('حدد البند والفرد');
+  data.recurring.push({id:uid(),title,amount,day,mainId,subId:gv('rSub'),memberId,start:localISO().slice(0,7)});
+  ['rTitle','rAmount'].forEach(i=>document.getElementById(i).value=''); runRecurring(true); saveData(); renderAll(); showToast('تمت الإضافة');
+}
+function removeRecurring(id){ if(!confirm('إيقاف المصروف المتكرر؟ اللي اتسجل قبل كده هيفضل.')) return; data.recurring=data.recurring.filter(r=>r.id!==id); saveData(); renderRecurring(); }
+function runRecurring(force){
+  if(recRan&&!force) return; recRan=true; const t=localISO(), cur=t.slice(0,7); let n=0;
+  data.recurring.forEach(r=>{ let [y,m]=r.start.split('-').map(Number), guard=0;
+    while((y+'-'+pad2(m))<=cur&&guard++<36){ const mk=y+'-'+pad2(m), date=mk+'-'+pad2(r.day), id='rec_'+r.id+'_'+mk;
+      if(date<=t&&!data.expenseTx.some(x=>x.id===id)){ data.expenseTx.push({id,date,amount:r.amount,mainId:r.mainId,subId:r.subId||'',account:'cash',memberId:r.memberId,note:'متكرر: '+r.title}); n++; }
+      if(++m>12){m=1;y++;} } });
+  if(n){ saveData(); if(!force) setTimeout(renderAll,0); showToast('اتسجل '+n+' مصروف متكرر'); }
+}
+/* goals */
+function addGoal(){ const name=gv('gName').trim(), target=parseFloat(gv('gTarget')); if(!name||!(target>0)) return showToast('اكتب الهدف والمبلغ'); data.goals.push({id:uid(),name,target,saved:0,date:gv('gDate')}); ['gName','gTarget','gDate'].forEach(i=>document.getElementById(i).value=''); saveData(); renderGoals(); }
+function goalAdd(id){ const g=data.goals.find(x=>x.id===id), v=parseFloat(prompt('المبلغ اللي هتضيفه لـ '+g.name)); if(!(v>0)) return; g.saved=Number(g.saved)+v; saveData(); renderGoals(); if(g.saved>=g.target) showToast('🏆 حققتوا هدف '+g.name); }
+function removeGoal(id){ if(!confirm('حذف الهدف؟')) return; data.goals=data.goals.filter(x=>x.id!==id); saveData(); renderGoals(); }
+function renderGoals(){
+  const b=document.getElementById('goalList'); if(!b) return;
+  b.innerHTML=data.goals.map(g=>{ const p=Math.min(100,Math.round(g.saved/g.target*100)), left=g.date?Math.ceil((new Date(g.date)-new Date(localISO()))/864e5):null;
+    const need=left>0?`لازم ${fmt(Math.ceil((g.target-g.saved)/Math.max(1,left/30)))} في الشهر`:'';
+    return `<div class="card"><div style="display:flex;justify-content:space-between"><b>${p>=100?'🏆':'🎯'} ${escapeHtml(g.name)}</b><span>${fmt(g.saved)} / ${fmt(g.target)}</span></div><div class="pf-bar"><i style="width:${p}%;background:var(--pine)"></i></div><small>${p}% ${g.date?'· لحد '+g.date:''} ${p<100?need:''}</small><div style="margin-top:8px;display:flex;gap:6px"><button class="btn btn-primary" onclick="goalAdd('${g.id}')">➕ إضافة مبلغ</button><button class="btn btn-danger" onclick="removeGoal('${g.id}')">🗑️</button></div></div>`; }).join('')||'<div class="empty-state">مفيش أهداف</div>';
+}
+/* shopping */
+function addShop(){ const t=gv('shText').trim(); if(!t) return; data.shopping.push({id:uid(),text:t,done:false,by:curUser?curUser.name:''}); document.getElementById('shText').value=''; saveData(); renderShop(); }
+function toggleShop(id){ const x=data.shopping.find(i=>i.id===id); x.done=!x.done; saveData(); renderShop(); }
+function clearShop(){ data.shopping=data.shopping.filter(x=>!x.done); saveData(); renderShop(); }
+function renderShop(){ const b=document.getElementById('shList'); if(!b) return; b.innerHTML=data.shopping.map(x=>`<label class="kd-item" style="${x.done?'opacity:.5;text-decoration:line-through':''}"><span><input type="checkbox" ${x.done?'checked':''} onchange="toggleShop('${x.id}')"> ${escapeHtml(x.text)}</span><small>${escapeHtml(x.by||'')}</small></label>`).join('')||'<div class="empty-state">القايمة فاضية</div>'; }
+function toggleFeature(k,on){ if(!isAdmin()) return; data.features[k]=on; saveData(); navSig=''; authRefresh(); renderUsers(); }
+document.getElementById('tabNav').addEventListener('click',e=>{const b=e.target.closest('button[data-view]'); if(b&&FEATURES[b.dataset.view]) featRender();});
+Object.assign(window,{addRecurring,removeRecurring,addGoal,goalAdd,removeGoal,addShop,toggleShop,clearShop,toggleFeature,renderRecurring});
 
 /* ============ PLAN vs ACTUAL + SAVINGS ACHIEVEMENTS ============ */
 function setMainBudget(id,val){
