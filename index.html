@@ -683,7 +683,7 @@ input[type=checkbox]{width:18px!important;height:18px!important;min-width:0!impo
           <div class="alerts-list" id="alertsList"></div>
         </div>
       </div>
-      <div class="balance-pill">
+      <div class="balance-pill debt-only">
         <div class="lbl">الرصيد الحالي</div>
         <div class="val" id="headerBalance">0</div>
       </div>
@@ -2884,6 +2884,7 @@ function renderInsights(){
 /* ============ ALERTS ============ */
 function computeAlerts(){
   const alerts = [];
+  if(!isAdmin()) return alerts;
   const {byAccount} = totals();
 
   Object.entries(ACCOUNTS).forEach(([key, acc])=>{
@@ -3885,7 +3886,8 @@ Object.assign(window, {
 const AUTH_KEY='hh_session_uid';
 let authFails=0, authLockUntil=0, authPick=null;
 function isAdmin(){ return !!curUser && curUser.role==='admin'; }
-const ADMIN_ONLY=['users','debts','debtreport','backup'];
+const USER_ALLOWED=['expense','today','calendar','schedule','shopping'];
+const ADMIN_ONLY={includes:v=>!USER_ALLOWED.includes(v)};
 function canView(v){ if(ADMIN_ONLY.includes(v)) return isAdmin(); if(data.features&&data.features[v]===false) return false; return !!curUser && (isAdmin() || (curUser.perms||[]).includes(v)); }
 function visGroups(){ return GROUPS.map(g=>Object.assign({},g,{v:g.v.filter(x=>!curUser||canView(x[0]))})).filter(g=>g.v.length); }
 const authStored=()=>{ try{return localStorage.getItem(AUTH_KEY);}catch(e){return null;} };
@@ -4010,7 +4012,7 @@ function renderToday(){
     sec('📌 أحداث',i.ev.map(e=>`<div class="kd-item"><b>${escapeHtml(e.title)}</b></div>`))+
     sec('🤝 ديون خلال 7 أيام',soon.map(d=>`<div class="kd-item"><div><b>${escapeHtml(d.person)}</b><small>${d.dueDate} · ${fmt(Number(d.amount)-Number(d.paidAmount||0))}</small></div></div>`))+
     sec('💊 صلاحية قربت (30 يوم)',exp.map(x=>`<div class="kd-item"><div><b>${escapeHtml(x.name)}</b><small>${x.expiry}</small></div></div>`))+
-    `<div class="card"><h2 class="section-title" style="font-size:15px">🎯 خطة الشهر</h2>${tE?`صرفت ${fmt(tA)} من ${fmt(tE)} (${Math.round(tA/tE*100)}%)`:'لسه مفيش خطة — حددها من تبويب الخطة'}</div>`;
+    (!isAdmin()?'':`<div class="card"><h2 class="section-title" style="font-size:15px">🎯 خطة الشهر</h2>${tE?`صرفت ${fmt(tA)} من ${fmt(tE)} (${Math.round(tA/tE*100)}%)`:'لسه مفيش خطة — حددها من تبويب الخطة'}</div>`);
 }
 /* recurring */
 function renderRecurring(){
@@ -4028,6 +4030,7 @@ function addRecurring(){
 }
 function removeRecurring(id){ if(!confirm('إيقاف المصروف المتكرر؟ اللي اتسجل قبل كده هيفضل.')) return; data.recurring=data.recurring.filter(r=>r.id!==id); saveData(); renderRecurring(); }
 function runRecurring(force){
+  if(!isAdmin()) return;
   if(recRan&&!force) return; recRan=true; const t=localISO(), cur=t.slice(0,7); let n=0;
   data.recurring.forEach(r=>{ let [y,m]=r.start.split('-').map(Number), guard=0;
     while((y+'-'+pad2(m))<=cur&&guard++<36){ const mk=y+'-'+pad2(m), date=mk+'-'+pad2(r.day), id='rec_'+r.id+'_'+mk;
@@ -4071,6 +4074,7 @@ function planItems(mk){
   return out;
 }
 function planFeedback(tx){
+  if(!isAdmin()) return;
   const mk=tx.date.slice(0,7), main=data.mainExpenses.find(m=>m.id===tx.mainId); if(!main) return;
   const {bySub,byMainNoSub}=budgetActuals(mk), subs=main.subs||[], sub=subs.find(x=>x.id===tx.subId);
   let n,est,act;
