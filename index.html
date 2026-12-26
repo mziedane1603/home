@@ -3895,7 +3895,7 @@ Object.assign(window, {
 /* ============ IN-APP USERS & PERMISSIONS ============ */
 const AUTH_KEY='hh_session_uid';
 let authFails=0, authLockUntil=0, authPick=null;
-function isHiddenMain(id){ if(isAdmin()) return false; const m=data.mainExpenses.find(x=>x.id===id); return !!m&&/ادخار/.test(m.name||''); }
+function isHiddenMain(id){ if(isAdmin()) return false; const m=data.mainExpenses.find(x=>x.id===id); return !!m&&/[اأإآ]دخار/.test(m.name||''); }
 function isAdmin(){ return !!curUser && curUser.role==='admin'; }
 const USER_ALLOWED=['expense','expreport','today','calendar','schedule','shopping'];
 const ADMIN_ONLY={includes:v=>!USER_ALLOWED.includes(v)||v==='expreport'};
